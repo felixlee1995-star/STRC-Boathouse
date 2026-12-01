@@ -103,10 +103,9 @@
         <div id="searchHits"></div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
           <div class="flex flex-wrap gap-2.5 text-[11px] font-semibold text-slate-600">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Paid</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Paid / No fee</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Partial</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Overdue</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Unpaid</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Unpaid / Overdue</span>
             <span class="flex items-center gap-1"><span class="px-1 bg-blue-100 text-blue-800 rounded font-mono text-[10px]">A|B</span> Shared Shelf</span>
           </div>
           <button type="button" onclick="openSettingsModal()" class="edit-only text-xs font-semibold text-indigo-600 hover:underline">
@@ -136,6 +135,7 @@
         <select id="statusFilter" onchange="renderAll()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white font-medium">
           <option value="">All Payment Status</option>
           <option value="Paid">Paid</option>
+          <option value="No fee">No fee</option>
           <option value="Partial">Partial</option>
           <option value="Unpaid">Unpaid</option>
           <option value="Overdue">Overdue</option>
@@ -217,7 +217,6 @@
         </div>
 
         <p id="placeSentence" class="sm:col-span-3 text-xs font-bold text-blue-800"></p>
-        <p id="placeWarn" class="sm:col-span-3 text-xs font-bold text-rose-700"></p>
 
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Class</label>
@@ -360,7 +359,7 @@
   <script>
     var KEY = "strc-boathouse-v12-cloud";
     var CLOUD_KEY = "strc-cloud-api-url";
-    var cloudUrl = localStorage.getItem(CLOUD_KEY) || "";
+    var cloudUrl = localStorage.getItem(CLOUD_KEY) || "https://script.google.com/macros/s/AKfycbyb1tPXpst9FFkxUl_ql_qO5b0T0Y8WfYxlJFB-JsyxMOg6ioGjPIR0wQiiMit4VWNnkw/exec";
 
     var currentLoc = "BH1";
     var settingsLoc = "BH1";
@@ -456,13 +455,10 @@
       return baseStatus(b);
     }
     function tone(st) {
-      if (st === "Paid") return "bg-emerald-50 border-emerald-300";
+      if (st === "Paid" || st === "No fee") return "bg-emerald-50 border-emerald-300";
       if (st === "Partial") return "bg-amber-50 border-amber-300";
-      if (st === "Overdue") return "bg-rose-50 border-rose-300";
+      if (st === "Overdue" || st === "Unpaid") return "bg-rose-50 border-rose-300";
       return "bg-slate-50 border-slate-300";
-    }
-    function heavyHigh(b) {
-      return ["8+", "4x", "4+", "4-"].indexOf(b.boatClass) !== -1 && tierNum(b.tier) >= 5;
     }
     function matches(b) {
       if (selectedOwnerFilter && b.owner !== selectedOwnerFilter) return false;
@@ -481,9 +477,9 @@
         { id: "b3", bh: "BH1", rack: "R3", tier: "T4", sub: "FULL", boatClass: "2x", boatName: "Twin Blade", brand: "Hudson", owner: "Sarah Lee", contact: "6123-4488", period: "2026 Q4", fee: 1400, paid: 700, dueDate: "2026-11-30", payDate: "2026-11-05", ref: "FPS #8812", notes: "", cover: false, payments: [{ date: "2026-11-05", amount: 700, ref: "FPS #8812" }] },
         { id: "b4", bh: "BH1", rack: "R2", tier: "T6", sub: "FULL", boatClass: "1x", boatName: "Swift Arrow", brand: "Swift", owner: "Alex Tam", contact: "9001-2233", period: "2026 Q4", fee: 900, paid: 0, dueDate: "2026-11-01", payDate: "", ref: "", notes: "", cover: false, payments: [] },
         { id: "b5", bh: "BH1", rack: "R4", tier: "T1", sub: "FULL", boatClass: "8+", boatName: "Dragon", brand: "WinTech", owner: "Senior Men", contact: "9123-0001", period: "2026 Q4", fee: 3200, paid: 0, dueDate: "2026-12-05", payDate: "", ref: "", notes: "", cover: false, payments: [] },
-        { id: "b6", bh: "BH2", rack: "R5", tier: "T6", sub: "FULL", boatClass: "4x", boatName: "Summit", brand: "Filippi", owner: "Mixed Crew", contact: "9555-0101", period: "2026 Q4", fee: 2200, paid: 0, dueDate: "2026-12-01", payDate: "", ref: "", notes: "Move down when a floor shelf is free", cover: false, payments: [] },
+        { id: "b6", bh: "BH2", rack: "R5", tier: "T6", sub: "FULL", boatClass: "4x", boatName: "Summit", brand: "Filippi", owner: "Mixed Crew", contact: "9555-0101", period: "2026 Q4", fee: 2200, paid: 0, dueDate: "2026-12-01", payDate: "", ref: "", notes: "", cover: false, payments: [] },
         { id: "b7", bh: "BH3", rack: "R4", tier: "T6", sub: "FULL", boatClass: "1x", boatName: "Blue Heron", brand: "Empacher", owner: "Michelle Ho", contact: "9444-1122", period: "2026 Q4", fee: 900, paid: 0, dueDate: "2026-11-10", payDate: "", ref: "", notes: "", cover: false, payments: [] },
-        { id: "b8", bh: "OUT", rack: "OR1", tier: "T1", sub: "FULL", boatClass: "C2x", boatName: "Open Water", brand: "LiteBoat", owner: "David Wong", contact: "9876-5432", period: "2026 Q4", fee: 800, paid: 0, dueDate: "2026-11-18", payDate: "", ref: "", notes: "Needs cover", cover: false, payments: [] },
+        { id: "b8", bh: "OUT", rack: "OR1", tier: "T1", sub: "FULL", boatClass: "C2x", boatName: "Open Water", brand: "LiteBoat", owner: "David Wong", contact: "9876-5432", period: "2026 Q4", fee: 0, paid: 0, dueDate: "2026-11-18", payDate: "", ref: "", notes: "Needs cover", cover: false, payments: [] },
         { id: "b9", bh: "OUT", rack: "OR4", tier: "T6", sub: "FULL", boatClass: "1x", boatName: "Breeze", brand: "Filippi", owner: "Tom Ng", contact: "9120-6767", period: "2026 Q4", fee: 700, paid: 700, dueDate: "2026-11-30", payDate: "2026-11-03", ref: "FPS #7002", notes: "", cover: true, payments: [{ date: "2026-11-03", amount: 700, ref: "FPS #7002" }] }
       ];
     }
@@ -708,8 +704,18 @@
       var left = Math.max(0, balance(b));
       var hot = highlight === b.id || (q.trim().length >= 2 && matches(b)) || (selectedOwnerFilter && b.owner === selectedOwnerFilter);
       var box = wall ? "bg-white border-slate-300" : tone(st);
-      var money = wall ? "" : '<div class="mt-0.5 text-[11px] font-bold truncate ' + (left > 0 ? "text-rose-700" : "text-emerald-700") + '">' + esc(statusText(b)) + (left > 0 ? " · " + hk(left) : "") + "</div>";
-      var warn = !wall && heavyHigh(b) ? '<div class="text-[10px] font-black text-rose-800">Move down</div>' : "";
+      
+      // Fee text color: green if paid/no fee, amber if partial, rose if unpaid/overdue
+      var moneyColor = "text-slate-700";
+      if (st === "Paid" || st === "No fee") {
+        moneyColor = "text-emerald-700";
+      } else if (st === "Partial") {
+        moneyColor = "text-amber-700";
+      } else if (st === "Overdue" || st === "Unpaid") {
+        moneyColor = "text-rose-700";
+      }
+
+      var money = wall ? "" : '<div class="mt-0.5 text-[11px] font-bold truncate ' + moneyColor + '">' + esc(statusText(b)) + (left > 0 ? " · " + hk(left) : "") + "</div>";
       var cover = !wall && b.bh === "OUT" ? '<div class="text-[10px] ' + (b.cover ? "text-emerald-800" : "text-amber-800 font-bold") + '">' + (b.cover ? "Covered" : "No cover") + "</div>" : "";
       var sideBadge = (b.sub && b.sub !== "FULL") ? '<span class="text-[9px] font-black px-1 rounded bg-blue-100 text-blue-800 border border-blue-200">Side ' + b.sub + '</span>' : '';
 
@@ -722,7 +728,7 @@
           '<div class="font-extrabold text-xs mt-1 leading-tight text-slate-900 truncate" title="' + esc(b.boatName) + '">' + esc(b.boatName) + '</div>' +
           '<div class="text-[11px] text-slate-600 truncate font-semibold" title="' + esc(b.owner) + '">' + esc(b.owner) + '</div>' +
         '</div>' +
-        '<div>' + money + warn + cover + '</div>' +
+        '<div>' + money + cover + '</div>' +
       '</button>';
     }
 
@@ -792,8 +798,14 @@
     }
 
     function badge(st) {
-      var map = { Paid: "bg-emerald-100 text-emerald-800", Partial: "bg-amber-100 text-amber-800", Overdue: "bg-rose-100 text-rose-800", Unpaid: "bg-slate-100 text-slate-700", "No fee": "bg-slate-100 text-slate-500" };
-      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (map[st] || map.Unpaid) + '">' + esc(st) + "</span>";
+      var map = { 
+        Paid: "bg-emerald-100 text-emerald-800", 
+        "No fee": "bg-emerald-100 text-emerald-800",
+        Partial: "bg-amber-100 text-amber-800", 
+        Overdue: "bg-rose-100 text-rose-800", 
+        Unpaid: "bg-rose-100 text-rose-800" 
+      };
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (map[st] || "bg-rose-100 text-rose-800") + '">' + esc(st) + "</span>";
     }
 
     function renderTable() {
@@ -809,7 +821,7 @@
         var phone = String(b.contact || "").replace(/[^\d+]/g, "");
         var subBadge = (b.sub && b.sub !== "FULL") ? '<span class="text-xs px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold">Side ' + b.sub + '</span>' : '<span class="text-xs text-slate-400">Whole</span>';
 
-        return "<tr class=\"hover:bg-slate-50\"><td class=\"py-2.5 px-3 font-semibold\">" + esc(placeLine(b)) + "</td><td class=\"py-2.5 px-3 font-mono font-bold text-blue-700\">" + esc(slotId(b)) + "</td><td class=\"py-2.5 px-3\">" + subBadge + "</td><td class=\"py-2.5 px-3 font-bold\">" + esc(b.boatClass) + "</td><td class=\"py-2.5 px-3\"><div class=\"font-bold text-slate-900\">" + esc(b.boatName) + "</div><div class=\"text-xs text-slate-400 font-normal\">" + esc(b.brand || "") + (heavyHigh(b) ? " · move down" : "") + "</div></td><td class=\"py-2.5 px-3\"><button type=\"button\" onclick=\"filterByOwner('" + esc(b.owner) + "')\" class=\"font-bold text-slate-900 hover:text-blue-700 hover:underline text-left\">" + esc(b.owner) + "</button><div class=\"text-xs font-normal\">" + (phone ? '<a class="text-blue-700 hover:underline" href="tel:' + phone + '">' + esc(b.contact) + "</a>" : "") + "</div></td><td class=\"py-2.5 px-3 text-xs\">" + esc(b.period || "") + "</td><td class=\"py-2.5 px-3 text-right font-bold\">" + hk(b.fee) + "</td><td class=\"py-2.5 px-3 text-right text-emerald-700 font-bold\">" + hk(b.paid) + "</td><td class=\"py-2.5 px-3 text-right font-black " + (left > 0 ? "text-rose-600" : "") + "\">" + hk(left) + "</td><td class=\"py-2.5 px-3 text-xs font-semibold\">" + esc(b.dueDate || "") + "</td><td class=\"py-2.5 px-3\">" + badge(baseStatus(b)) + "</td><td class=\"py-2.5 px-3 text-center\"><button type=\"button\" class=\"text-blue-700 hover:underline text-xs font-bold\" onclick=\"editRecord('" + b.id + "')\">Edit</button></td></tr>";
+        return "<tr class=\"hover:bg-slate-50\"><td class=\"py-2.5 px-3 font-semibold\">" + esc(placeLine(b)) + "</td><td class=\"py-2.5 px-3 font-mono font-bold text-blue-700\">" + esc(slotId(b)) + "</td><td class=\"py-2.5 px-3\">" + subBadge + "</td><td class=\"py-2.5 px-3 font-bold\">" + esc(b.boatClass) + "</td><td class=\"py-2.5 px-3\"><div class=\"font-bold text-slate-900\">" + esc(b.boatName) + "</div><div class=\"text-xs text-slate-400 font-normal\">" + esc(b.brand || "") + "</div></td><td class=\"py-2.5 px-3\"><button type=\"button\" onclick=\"filterByOwner('" + esc(b.owner) + "')\" class=\"font-bold text-slate-900 hover:text-blue-700 hover:underline text-left\">" + esc(b.owner) + "</button><div class=\"text-xs font-normal\">" + (phone ? '<a class="text-blue-700 hover:underline" href="tel:' + phone + '">' + esc(b.contact) + "</a>" : "") + "</div></td><td class=\"py-2.5 px-3 text-xs\">" + esc(b.period || "") + "</td><td class=\"py-2.5 px-3 text-right font-bold\">" + hk(b.fee) + "</td><td class=\"py-2.5 px-3 text-right text-emerald-700 font-bold\">" + hk(b.paid) + "</td><td class=\"py-2.5 px-3 text-right font-black " + (left > 0 ? "text-rose-600" : "") + "\">" + hk(left) + "</td><td class=\"py-2.5 px-3 text-xs font-semibold\">" + esc(b.dueDate || "") + "</td><td class=\"py-2.5 px-3\">" + badge(baseStatus(b)) + "</td><td class=\"py-2.5 px-3 text-center\"><button type=\"button\" class=\"text-blue-700 hover:underline text-xs font-bold\" onclick=\"editRecord('" + b.id + "')\">Edit</button></td></tr>";
       }).join("");
     }
 
@@ -1202,8 +1214,6 @@
       } else {
         document.getElementById("placeSentence").textContent = "";
       }
-      var cls = document.getElementById("fClass").value;
-      document.getElementById("placeWarn").textContent = ["8+", "4x", "4+", "4-"].indexOf(cls) !== -1 && tierNum(tier) >= 5 ? "Heavy boat: bottom shelf recommended." : "";
     }
 
     function openModal(bh, rack, tier, sub) {
